@@ -1,0 +1,70 @@
+{
+  "name": "aster-client",
+  "productName": "Aster",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A quiet, native-protocol AI client for OhMyGPT.",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "pack": "electron-builder --mac dir --arm64",
+    "dist": "electron-builder --mac dmg --arm64"
+  },
+  "devDependencies": {
+    "electron": "44.11.5",
+    "electron-builder": "26.0.12"
+  },
+  "dependencies": {
+    "@deepseek-ai/cordis-plugin-group": "1.2.1",
+    "@deepseek-ai/dsh": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-anonymous-user-id": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-attachment": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-bash-local": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-compaction": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-jobs": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-llm-deepseek": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-ptc-runtime": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-scope": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-sdk-protocol": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-data": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-persistence": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-query": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-telemetry": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-title-llm": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-shell": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-spill": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-util-workspace-path": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-workflow": "0.3.0-rc.1"
+  },
+  "build": {
+    "appId": "com.aster.client",
+    "productName": "Aster",
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/**"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor",
+        "to": "vendor"
+      }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.icns",
+      "category": "public.app-category.productivity",
+      "identity": null
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

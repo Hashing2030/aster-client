@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aster</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app" data-view="welcome" data-ai-id="app" role="application" aria-label="Aster AI 客户端">
+      <div class="drag-strip" aria-hidden="true"></div>
+
+      <div class="window-actions" data-ai-id="window.actions" role="toolbar" aria-label="窗口导航">
+        <button
+          id="sidebarToggle"
+          class="icon-button"
+          type="button"
+          data-ai-id="window.sidebarToggle"
+          aria-label="收起侧栏"
+          aria-expanded="true"
+          title="收起侧栏"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="4.5" width="17" height="15" rx="3"></rect>
+            <path d="M9 5v14"></path>
+            <path class="fill-line" d="M6.2 8h.7M6.2 10.5h.7"></path>
+          </svg>
+        </button>
+        <button
+          id="navBack"
+          class="icon-button subtle"
+          type="button"
+          data-ai-id="window.back"
+          aria-label="后退"
+          title="后退"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg>
+        </button>
+        <button
+          id="navForward"
+          class="icon-button subtle"
+          type="button"
+          data-ai-id="window.forward"
+          aria-label="前进"
+          title="前进"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg>
+        </button>
+      </div>
+
+      <aside id="sidebar" class="sidebar" data-ai-id="sidebar" aria-label="会话侧栏">
+        <div class="sidebar-head-space" aria-hidden="true"></div>
+
+        <div class="sidebar-primary">
+          <button id="newChatBtn" class="new-chat" type="button" data-ai-id="sidebar.newChat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            <span>新对话</span>
+          </button>
+          <button id="searchToggle" class="nav-row" type="button" data-ai-id="sidebar.search" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.3"></circle>
+              <path d="m15.5 15.5 4.3 4.3"></path>
+            </svg>
+            <span>搜索</span>
+          </button>
+          <div id="searchPanel" class="search-panel" data-ai-id="sidebar.searchPanel" hidden>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="搜索对话"
+              autocomplete="off"
+              spellcheck="false"
+              data-ai-id="sidebar.searchInput"
+              aria-label="搜索对话"
+            />
+          </div>
+        </div>
+
+        <div class="sidebar-scroll" data-ai-id="sidebar.scroll">
+          <section id="pinnedSection" class="sidebar-group" data-ai-id="sidebar.pinned" hidden>
+            <button class="group-heading" type="button" data-group="pinned" data-ai-id="sidebar.pinned.heading" aria-expanded="true">
+              <span>置顶</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>
+            </button>
+            <div id="pinnedList" class="conversation-list" data-ai-id="sidebar.pinned.list"></div>
+          </section>
+
+          <section id="recentSection" class="sidebar-group" data-ai-id="sidebar.recents">
+            <button class="group-heading" type="button" data-group="recent" data-ai-id="sidebar.recents.heading" aria-expanded="true">
+              <span>最近</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>
+            </button>
+            <div id="recentList" class="conversation-list" data-ai-id="sidebar.recents.list"></div>
+            <p id="recentEmpty" class="sidebar-empty" data-ai-id="sidebar.recents.empty">还没有对话</p>
+          </section>
+        </div>
+
+        <button id="accountButton" class="account-footer" type="button" data-ai-id="sidebar.account" aria-label="打开设置">
+          <span id="accountAvatar" class="avatar" aria-hidden="true">A</span>
+          <span class="account-copy">
+            <span id="accountName" class="account-name">朋友</span>
+            <span id="accountStatus" class="account-status">尚未连接</span>
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+        </button>
+      </aside>
+
+      <main id="main" class="main" data-ai-id="main">
+        <section id="welcomeView" class="welcome-view" data-ai-id="main.welcome" aria-label="新对话">
+          <div class="welcome-hero">
+            <h1 class="greeting">
+              <span id="greetingText" data-ai-id="main.welcome.greeting">夜深了，朋友</span>
+            </h1>
+          </div>
+        </section>
+
+        <section id="conversationView" class="conversation-view" data-ai-id="main.conversation" aria-label="对话" hidden>
+          <div id="messageScroller" class="message-scroller">
+            <div id="messageList" class="message-list" data-ai-id="main.conversation.messageList" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section id="composerRegion" class="composer-region" data-ai-id="main.composerRegion">
+          <div class="composer-wrap">
+            <form id="composerForm" class="composer" data-ai-id="main.composer" autocomplete="off">
+              <textarea
+                id="promptInput"
+                rows="1"
+                placeholder="今天想聊点什么？"
+                aria-label="输入消息"
+                data-ai-id="main.composer.input"
+              ></textarea>
+              <div class="composer-bottom">
+                <div class="composer-left">
+                  <button id="attachButton" class="round-button" type="button" aria-label="添加内容（即将支持）" title="添加内容（即将支持）" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                  </button>
+                </div>
+                <div class="composer-right">
+                  <span id="composerHint" class="composer-hint">Enter 发送</span>
+                  <button id="sendButton" class="send-button" type="submit" aria-label="发送" title="发送" disabled data-ai-id="main.composer.send">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div class="under-composer">
+              <button id="workspaceButton" class="under-button workspace-button" type="button" data-ai-id="main.composer.workspace" title="选择工作目录">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"></path>
+                </svg>
+                <span id="workspaceLabel">选择工作目录</span>
+                <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>
+              </button>
+
+              <button id="modeButton" class="under-button mode-button" type="button" data-ai-id="main.composer.mode" title="普通对话直连；Agent 使用隔离 DSH 运行时">
+                <span id="modeLabel">普通对话</span>
+                <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>
+              </button>
+
+              <button id="modelButton" class="under-button model-button" type="button" data-ai-id="main.composer.modelPickerButton" title="选择模型">
+                <span id="modelLabel">连接 OhMyGPT</span>
+                <span id="modelVendorBadge" class="vendor-badge" hidden>DeepSeek</span>
+                <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>
+              </button>
+            </div>
+
+            <div id="composerNotice" class="composer-notice" data-ai-id="main.composer.notice" hidden></div>
+          </div>
+        </section>
+      </main>
+
+      <div id="modelScrim" class="model-scrim" data-ai-id="overlay.modelPicker.scrim" hidden></div>
+      <section
+        id="modelMenu"
+        class="model-menu"
+        data-ai-id="overlay.modelPicker"
+        role="dialog"
+        aria-modal="true"
+        aria-label="选择模型"
+        hidden
+      >
+        <header class="model-menu-head">
+          <div>
+            <p class="eyebrow">MODEL</p>
+            <h2>选择模型</h2>
+          </div>
+          <button id="modelMenuClose" class="icon-button light" type="button" aria-label="关闭模型选择" data-ai-id="overlay.modelPicker.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+          </button>
+        </header>
+        <div id="modelMenuBody" class="model-menu-body" data-ai-id="overlay.modelPicker.body"></div>
+      </section>
+
+      <div id="drawerScrim" class="drawer-scrim" data-ai-id="overlay.scrim" hidden></div>
+      <aside id="settingsDrawer" class="settings-drawer" data-ai-id="overlay.settings" aria-label="设置" aria-hidden="true">
+        <header class="drawer-header">
+          <div>
+            <p class="eyebrow">Aster</p>
+            <h2>设置</h2>
+          </div>
+          <button id="closeSettings" class="icon-button light" type="button" aria-label="关闭设置" data-ai-id="overlay.settings.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+          </button>
+        </header>
+
+        <div class="drawer-body">
+          <section class="setting-section">
+            <h3>连接</h3>
+            <p class="setting-note">只需提供 OhMyGPT 密钥。模型目录和可用协议会自动加载。</p>
+            <form id="keyForm" class="stack-form" autocomplete="off">
+              <label for="apiKeyInput">OhMyGPT 密钥</label>
+              <input id="apiKeyInput" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" data-ai-id="overlay.settings.keyInput" />
+              <button id="saveKeyBtn" class="primary-button" type="submit">验证并保存</button>
+            </form>
+            <div id="keyStatus" class="key-status" data-ai-id="overlay.settings.keyStatus">尚未设置密钥</div>
+          </section>
+
+          <section class="setting-section">
+            <h3>称呼</h3>
+            <p class="setting-note">只用于迎宾问候，不会发给模型，也不会改变缓存前缀。</p>
+            <div class="inline-form">
+              <input id="displayNameInput" type="text" maxlength="24" placeholder="朋友" aria-label="显示称呼" data-ai-id="overlay.settings.displayName" />
+              <button id="saveNameBtn" class="quiet-button" type="button">保存</button>
+            </div>
+          </section>
+
+          <section class="setting-section">
+            <h3>本地数据</h3>
+            <p class="setting-note">会话、模型缓存和密钥只属于 Aster，不读取 DSH 的会话、记忆或项目。</p>
+            <code id="dataPath" class="path-box" data-ai-id="overlay.settings.dataPath"></code>
+            <button id="openDataButton" class="quiet-button" type="button">打开数据目录</button>
+          </section>
+
+          <section class="setting-section upcoming">
+            <h3>上下文能力</h3>
+            <p class="setting-note">记忆、发送前清理长结果和受控压缩，将在接入隔离的 DSH 运行时后出现在这里。</p>
+            <div class="coming-row"><span class="dot"></span>第一版尚未接入</div>
+          </section>
+        </div>
+      </aside>
+
+      <div id="toastRegion" class="toast-region" aria-live="polite" data-ai-id="overlay.toast"></div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
