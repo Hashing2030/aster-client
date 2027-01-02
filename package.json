@@ -9,7 +9,10 @@
     "start": "electron .",
     "test": "node --test tests/*.test.js",
     "pack": "electron-builder --mac dir --arm64",
-    "dist": "electron-builder --mac dmg --arm64"
+    "dist": "electron-builder --mac dmg --arm64",
+    "ui:tree": "node scripts/ui-cli.cjs tree",
+    "ui:state": "node scripts/ui-cli.cjs state",
+    "ui:invoke": "node scripts/ui-cli.cjs invoke"
   },
   "devDependencies": {
     "electron": "44.11.5",

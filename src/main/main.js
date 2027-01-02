@@ -23,6 +23,7 @@ const { provisionDshHome } = require('./dsh/provision');
 const { pruneToolArchives } = require('./dsh/archives');
 const { dshRouteForModel } = require('./dsh/routes');
 const { planWithDeepSeek, helperText } = require('./helper');
+const { createUiControlServer } = require('./uiControl');
 
 app.setName('Aster');
 if (process.env.ASTER_USER_DATA) {
@@ -38,6 +39,7 @@ let dshRuntime = null;
 let dshCwd = null;
 let dshRouteKey = null;
 let dshKnownSessions = new Set();
+let uiControlServer = null;
 const dshCollectors = new Map();
 function modelsCachePath() {
   return path.join(app.getPath('userData'), 'models-cache.json');
@@ -543,13 +545,22 @@ if (!gotLock) {
       mainWindow.focus();
     }
   });
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     const dir = app.getPath('userData');
     settingsStore = new SettingsStore({ dir, safeStorage });
     sessionStore = new SessionStore({ dir });
     registerIpc();
     buildMenu();
     createWindow();
+    uiControlServer = createUiControlServer({
+      socketPath: path.join(dir, 'ui-control.sock'),
+      evaluate: (expression) => mainWindow.webContents.executeJavaScript(expression, true),
+    });
+    try {
+      await uiControlServer.start();
+    } catch (error) {
+      console.error(`Aster UI control socket failed: ${error.message}`);
+    }
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
     });
@@ -558,6 +569,8 @@ if (!gotLock) {
     if (process.platform !== 'darwin') app.quit();
   });
   app.on('before-quit', () => {
+    uiControlServer?.stop().catch(() => {});
+    uiControlServer = null;
     if (dshRuntime) {
       const runtime = dshRuntime;
       dshRuntime = null;

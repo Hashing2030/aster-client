@@ -140,7 +140,23 @@ await window.__ASTER_UI__.invoke("sendMessage", { text: "你好" })
 window.__ASTER_UI__.subscribe((state) => {})    // 状态变化通知
 ```
 
-支持动作包括 `newChat`、`openConversation`、`toggleSidebar`、`openSettings`、`closeSettings`、`openModelPicker`、`closeModelPicker`、`browseModels`、`selectModel`、`setInput`、`sendMessage`、`pinConversation`、`setSearch`、`refreshModels`、`chooseWorkspace`、`setDisplayName`。目前通过 DevTools/测试脚本访问，尚未暴露成模型可调用的桌面工具。
+支持动作包括 `newChat`、`openConversation`、`toggleSidebar`、`openSettings`、`closeSettings`、`openModelPicker`、`closeModelPicker`、`browseModels`、`selectModel`、`setInput`、`sendMessage`、`pinConversation`、`setSearch`、`refreshModels`、`chooseWorkspace`、`setDisplayName`。目前通过 DevTools、下面的命令行桥接或测试脚本访问，尚未暴露成模型可调用的桌面工具。
+
+### 命令行读取与操作
+
+Aster 主进程在私有 userData 下创建一个仅当前用户可读写的 Unix socket（`ui-control.sock`，0600，不监听 TCP）。应用运行时，终端可以直接读取语义树/状态或执行动作，输出 JSON：
+
+```bash
+npm run ui:tree
+npm run ui:state
+npm run ui:invoke -- newChat
+npm run ui:invoke -- selectModel '{"key":"anthropic/claude-haiku-4-5"}'
+```
+
+- 默认 socket：`~/Library/Application Support/Aster/ui-control.sock`（macOS）。
+- 使用隔离数据目录时设置 `ASTER_USER_DATA=/path`；自定义 socket 用 `ASTER_UI_SOCKET=/path` 或 `--socket /path`（放在子命令前）。
+- `invoke` 与页面里 `window.__ASTER_UI__.invoke(action, args)` 走同一套人工逻辑，不会直接改 DOM。
+- 若提示找不到控制通道，确认 Aster 正在运行且是包含 `src/main/uiControl.js` 的版本；旧进程需要重启/更新到新构建。
 
 ## 数据与隐私
 
@@ -162,7 +178,7 @@ dsh-home/            Agent 模式的隔离 DSH_HOME（记忆、工具归档、�
 npm test
 ```
 
-当前 **17 项测试全部通过**：
+当前 **18 项测试全部通过**：
 
 - 模型目录过滤与固定上游；
 - 三家 adapter 请求字段、历史回放与缓存字段；
@@ -170,7 +186,8 @@ npm test
 - settings 加密/公开视图不泄密、会话原子提交与隔离存储；
 - DeepSeek 辅助计划校验与本轮追加；
 - 归档清理保留策略；
-- DSH 动态路由覆盖三家目录模型与 fallback。
+- DSH 动态路由覆盖三家目录模型与 fallback；
+- 私有 UI 控制 socket 与 `ui:tree/ui:state/ui:invoke` CLI 的读写/调用桥接。
 
 另外做过真实请求验证：三家流式与续轮、DeepSeek 客户端长文缓存命中、Claude 多轮单断点、最终打包 DMG 的 Agent 对话、归档展开 19,441 字符、Claude/Gemini DSH 路由。界面截图见 [docs/screenshots](docs/screenshots)。完整文档导航见 [docs/README.md](docs/README.md)，验证细节（含失败与边界）见 [DSH 集成记录](docs/research/2027-01-02-dsh-integration.md)。
 
