@@ -2,7 +2,7 @@
 
 Aster 是一个独立的本机桌面 AI 客户端：自有 Electron 界面、自有会话与密钥存储，只需要一个 OhMyGPT 密钥。默认聊天直接走 DeepSeek、Claude、Gemini 三家原生协议；另提供可选的 **Agent · DSH** 模式，在隔离环境里使用无界面的 DSH 运行时、记忆插件、工具和归档收据。
 
-> 当前状态：macOS arm64 上可运行、可打包的本机原型。源码在 [Hashing2030/aster-client](https://github.com/Hashing2030/aster-client)。安装包**未签名、未公证**，Finder 双击路径尚未通过验证，不应视为正式发行版。
+> 当前状态：macOS arm64 上可运行、可打包的本机原型。源码在 [Hashing2030/aster-client](https://github.com/Hashing2030/aster-client)。安装包**没有 Developer ID 正式签名、未公证**（本机构建会自动做 ad-hoc 签名），Finder 双击路径尚未完整验证，不应视为正式发行版。
 
 ![Aster 迎宾页](docs/screenshots/welcome.png)
 
@@ -183,11 +183,11 @@ npm test
 - `build.asarUnpack` 为 `node_modules/**`：DSH 子进程从 `app.asar.unpacked` 运行，需要真实文件系统上的**全部**依赖与原生模块。
 - `vendor` 通过 `extraResources` 放到 `Contents/Resources/vendor`；打包时 `main` 以 `process.resourcesPath` 作为 provisioning root。
 - 19 个 peer/间接 DSH 包显式固定在 `dependencies`，否则 electron-builder 只收集部分依赖，打包后的 Agent 会 `ERR_MODULE_NOT_FOUND`。
-- 曾把构建产物复制到 `/Applications/Aster.app` 并做 ad-hoc 签名，直接运行二进制可启动；本机没有有效 Developer ID 身份（`security find-identity` 为 0），无法正式签名/公证。`open`/LaunchServices 与 Finder 双击路径仍出现 appDeath，未通过验证。
+- `build/afterPack.cjs` 在每次打包后自动执行 ad-hoc `codesign --force --deep --sign -`（已实测 `Signature=adhoc`）；这是本地完整性签名，不是 Developer ID，不能替代正式签名/公证。本机没有有效 Developer ID 身份（`security find-identity` 为 0），无法正式签名/公证。当前打开的 `/Applications/Aster.app` 旧副本由 launchd 启动并持续驻留；但带隔离环境再次用 `open -g -n` 启动最新构建时受已有同 bundle 实例/启动环境影响，未得到独立驻留证据，因此 Finder/LaunchServices 新构建路径仍标为未完整验证。
 
 ## 已知限制
 
-- 未签名、未公证；Finder 双击/LaunchServices 启动未通过；Windows/Linux 未验证。
+- 无 Developer ID 正式签名、未公证（本机自动 ad-hoc 签名）；最新构建的 Finder 双击/LaunchServices 独立启动尚未完整验证；Windows/Linux 未验证。
 - Agent 正文不是 token 级流式；无精确 Credits；工具归档界面最多预览 200000 字符。
 - 非推荐 DSH 模型只标“未验证”，目前只额外实测了 Gemini 3.1 Flash-Lite；其他模型的工具调用/思考/缓存行为未逐个验证。
 - DeepSeek 辅助规划没有确定性编译器闭环；尾部蒸馏接入压缩/新缓存纪元按用户要求未做。

@@ -40,6 +40,7 @@
   "build": {
     "appId": "com.aster.client",
     "productName": "Aster",
+    "afterPack": "build/afterPack.cjs",
     "asar": true,
     "asarUnpack": [
       "node_modules/**"
