@@ -183,7 +183,7 @@ npm test
 - `build.asarUnpack` 为 `node_modules/**`：DSH 子进程从 `app.asar.unpacked` 运行，需要真实文件系统上的**全部**依赖与原生模块。
 - `vendor` 通过 `extraResources` 放到 `Contents/Resources/vendor`；打包时 `main` 以 `process.resourcesPath` 作为 provisioning root。
 - 19 个 peer/间接 DSH 包显式固定在 `dependencies`，否则 electron-builder 只收集部分依赖，打包后的 Agent 会 `ERR_MODULE_NOT_FOUND`。
-- `build/afterPack.cjs` 在每次打包后自动执行 ad-hoc `codesign --force --deep --sign -`（已实测 `Signature=adhoc`）；这是本地完整性签名，不是 Developer ID，不能替代正式签名/公证。本机没有有效 Developer ID 身份（`security find-identity` 为 0），无法正式签名/公证。当前打开的 `/Applications/Aster.app` 旧副本由 launchd 启动并持续驻留；但带隔离环境再次用 `open -g -n` 启动最新构建时受已有同 bundle 实例/启动环境影响，未得到独立驻留证据，因此 Finder/LaunchServices 新构建路径仍标为未完整验证。
+- `build/afterPack.cjs` 在每次打包后自动执行 ad-hoc `codesign --force --deep --sign -`（已实测 `Signature=adhoc`）；这是本地完整性签名，不是 Developer ID，不能替代正式签名/公证。本机没有有效 Developer ID 身份（`security find-identity` 为 0），无法正式签名/公证。最新构建已替换到 `/Applications/Aster.app` 并可直接运行二进制启动（`codesign --verify --deep --strict` 通过）；但 `open -g`/LaunchServices 的后台启动仍未得到稳定驻留证据，Finder 双击路径继续标为未完整验证。
 
 ## 已知限制
 
