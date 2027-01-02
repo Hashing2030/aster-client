@@ -172,7 +172,7 @@ npm test
 - 归档清理保留策略；
 - DSH 动态路由覆盖三家目录模型与 fallback。
 
-另外做过真实请求验证：三家流式与续轮、DeepSeek 客户端长文缓存命中、Claude 多轮单断点、最终打包 DMG 的 Agent 对话、归档展开 19,441 字符、Claude/Gemini DSH 路由。界面截图见 [docs/screenshots](docs/screenshots)。验证细节（含失败与边界）在 [docs/dsh-integration-20270102.md](docs/dsh-integration-20270102.md)。
+另外做过真实请求验证：三家流式与续轮、DeepSeek 客户端长文缓存命中、Claude 多轮单断点、最终打包 DMG 的 Agent 对话、归档展开 19,441 字符、Claude/Gemini DSH 路由。界面截图见 [docs/screenshots](docs/screenshots)。完整文档导航见 [docs/README.md](docs/README.md)，验证细节（含失败与边界）见 [DSH 集成记录](docs/research/2027-01-02-dsh-integration.md)。
 
 **注意：**加入全量模型动态路由与“DSH 未验证”标注后，最终源代码已通过无窗口单元测试、无界面 Gemini 3.1 Flash-Lite 调用测试并重建 DMG（asar 确认包含新代码）；完整模型选择器的可见 UI 复测尚未进行。
 
